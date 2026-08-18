@@ -32,7 +32,7 @@ graph LR
 ![CLI Output](./Screenshots/CLI.png)
 
 ### 2. AWS Lambda Execution Result
-![Lambda Console]('./Screenshots/CloudWatchMetrics.png')
+![Lambda Console](./Screenshots/CloudWatchMetrics.png)
 
 ### 3. CloudWatch Custom Metrics
 ![CloudWatch Metrics](./Screenshots/HealthSentinel.png)
