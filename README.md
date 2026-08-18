@@ -25,3 +25,14 @@ graph LR
 - **CI/CD:** GitHub Actions
 - **Language & SDK:** Python 3.11, Boto3
 - **IaC Ready:** Compatible with Terraform and AWS SAM
+
+  ## Screenshots & Verification
+
+### 1. CLI Execution & Status Output
+![CLI Output](./screenshots/cli.png)
+
+### 2. AWS Lambda Execution Result
+![Lambda Console]('./screenshots/CloudWatchMetrics.png')
+
+### 3. CloudWatch Custom Metrics
+![CloudWatch Metrics](./screenshots/HealthSentinel.png)
