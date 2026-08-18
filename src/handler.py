@@ -5,32 +5,58 @@ import json
 import time
 
 cloudwatch = boto3.client('cloudwatch', region_name=os.getenv('AWS_REGION', 'ap-south-1'))
-TARGET_URL = os.getenv('TARGET_URL', 'https://httpbin.org/status/200')
+# Accepts comma-separated URLs: "https://google.com,https://github.com"
+TARGET_URLS = os.getenv('TARGET_URLS', 'https://httpbin.org/status/200,https://www.google.com').split(',')
 
 def lambda_handler(event, context):
-    start_time = time.time()
-    status = 0
-    latency = 0
+    results = []
     
-    try:
-        req = urllib.request.Request(TARGET_URL, headers={'User-Agent': 'AWS-HealthSentinel/1.0'})
-        with urllib.request.urlopen(req, timeout=5) as response:
-            status = response.getcode()
+    for url in TARGET_URLS:
+        target = url.strip()
+        start_time = time.time()
+        status = 0
+        
+        try:
+            req = urllib.request.Request(target, headers={'User-Agent': 'AWS-HealthSentinel/1.0'})
+            with urllib.request.urlopen(req, timeout=5) as response:
+                status = response.getcode()
+                latency = (time.time() - start_time) * 1000
+        except Exception:
+            status = 500
             latency = (time.time() - start_time) * 1000
-    except Exception as e:
-        status = 500
-        latency = (time.time() - start_time) * 1000
 
-    # Publish Custom Metric to CloudWatch
-    cloudwatch.put_metric_data(
-        Namespace='DevOps/HealthSentinel',
-        MetricData=[
-            {'MetricName': 'EndpointLatency', 'Value': latency, 'Unit': 'Milliseconds'},
-            {'MetricName': 'EndpointAvailability', 'Value': 1 if status == 200 else 0, 'Unit': 'Count'}
-        ]
-    )
+        # Push metrics to CloudWatch tagged with the specific URL dimension
+        cloudwatch.put_metric_data(
+            Namespace='DevOps/HealthSentinel',
+            MetricData=[
+                {
+                    'MetricName': 'EndpointLatency',
+                    'Dimensions': [{'Name': 'TargetUrl', 'Value': target}],
+                    'Value': latency,
+                    'Unit': 'Milliseconds'
+                },
+                {
+                    'MetricName': 'EndpointAvailability',
+                    'Dimensions': [{'Name': 'TargetUrl', 'Value': target}],
+                    'Value': 1 if status == 200 else 0,
+                    'Unit': 'Count'
+                }
+            ]
+        )
+
+        results.append({
+            'target': target,
+            'http_status': status,
+            'latency_ms': round(latency, 2),
+            'status': 'UP' if status == 200 else 'DOWN'
+        })
 
     return {
         'statusCode': 200,
-        'body': json.dumps({'target': TARGET_URL, 'http_status': status, 'latency_ms': latency})
+        'summary': {
+            'total_targets': len(results),
+            'healthy': sum(1 for r in results if r['status'] == 'UP'),
+            'unhealthy': sum(1 for r in results if r['status'] == 'DOWN')
+        },
+        'results': results
     }
