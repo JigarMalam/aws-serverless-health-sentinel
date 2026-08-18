@@ -29,10 +29,10 @@ graph LR
   ## Screenshots & Verification
 
 ### 1. CLI Execution & Status Output
-![CLI Output](./screenshots/cli.png)
+![CLI Output](./Screenshots/CLI.png)
 
 ### 2. AWS Lambda Execution Result
-![Lambda Console]('./screenshots/CloudWatchMetrics.png')
+![Lambda Console]('./Screenshots/CloudWatchMetrics.png')
 
 ### 3. CloudWatch Custom Metrics
-![CloudWatch Metrics](./screenshots/HealthSentinel.png)
+![CloudWatch Metrics](./Screenshots/HealthSentinel.png)
